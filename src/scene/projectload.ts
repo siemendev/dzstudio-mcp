@@ -211,6 +211,8 @@ interface PFData {
   writtenTypes: string[];
   writtenOrig: string[];
   projectId: string;
+  /** `pc` for a PC project, empty for a console project. */
+  target: string;
   plugins: string;
 }
 
@@ -225,6 +227,7 @@ function emptyPF(): PFData {
     writtenTypes: [],
     writtenOrig: [],
     projectId: '',
+    target: '',
     plugins: '[]',
   };
 }
@@ -308,6 +311,8 @@ function readProjectPart(doc: SrcDoc, proj: SrcNode, notes: string[]): PFData {
     }
   }
   d.plugins = pluginEntries(doc, proj.get('plugins'));
+  const target = proj.get('target');
+  if (target?.type === 'str' && target.str === 'pc') d.target = 'pc';
   return d;
 }
 
@@ -841,6 +846,7 @@ export function loadProject(input: LoadInput): LoadResult {
     ['writtenTypes', writtenJson(pf.writtenTypes, pf.writtenOrig)],
     ['lootProjectId', pf.projectId],
   ]);
+  if (pf.target !== '') projectFields.set('target', pf.target);
   changes.push({
     k: 'create',
     el: element(PROJECT_ID, 'core:project', '', '', projectFields, new Map([['projects:plugins', { v: 1, d: pf.plugins }]])),
